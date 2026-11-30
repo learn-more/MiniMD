@@ -208,21 +208,10 @@ int main(int argc, char** argv)
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     ImGui::StyleColorsDark();
 
-    // Body + one larger font per heading level, baked at fixed pixel sizes (rather than relying on ImGui's own scaling) so text stays crisp - see
-    // MarkdownView::ZoomIn/Out for the separate FontGlobalScale-based zoom that stretches these at render time.
+    // One font per style serves every size (Dear ImGui 1.92 dynamic fonts): rich_md picks the heading and code sizes, FontGlobalScale the zoom.
+    // Loaded straight from the OS's own font files rather than embedding a font in the binary: Segoe UI ships on every Windows install in real
+    // regular/bold/italic/bold-italic weights, and Consolas supplies the monospace face for code.
     static const float kBodySize = 18.0f;
-    static const float kHeadingSizes[6] = { 36.0f, 30.0f, 26.0f, 24.0f, 20.0f, 19.0f };
-
-    // Consolas renders visibly larger than Segoe UI at the same nominal pixel size (its cap-height/em ratio is bigger), so code spans/blocks
-    // get their own, smaller size rather than reusing kBodySize - this keeps code visually matched to surrounding body text instead of towering
-    // over it.
-    static const float kMonoSize = 15.0f;
-
-    // Loaded straight from the OS's own font files rather than embedding a font in the binary. Segoe UI is Windows' own UI typeface and ships on
-    // every Windows install in real regular/bold/italic/bold-italic weights, so markdown emphasis no longer needs to be faked at render time
-    // (compare vendor/imgui_md's render_text() and MarkdownView::get_font(), which now just picks one of the four FontStyles below per run).
-    // Consolas supplies a dedicated monospace face for code spans/blocks (see MarkdownView::BLOCK_CODE()/SPAN_CODE()) at body size only - code
-    // never appears at heading size, so it gets no heading-sized variants.
 #if defined(_WIN32)
     const std::string fontDir = GetWindowsFontsDir();
     const std::string regularPath = fontDir + "segoeui.ttf";
@@ -233,44 +222,44 @@ int main(int argc, char** argv)
     const std::string symbolPath = fontDir + "seguisym.ttf";
 #else
     // Non-Windows builds (Linux support is scaffolded in the premake scripts but not yet exercised - see README) have no fixed system font path
-    // to rely on; LoadSystemFont() falls back to ImGui's built-in default font for every weight/size below instead of failing to start.
+    // to rely on; LoadSystemFont() falls back to ImGui's built-in default font for every style below instead of failing to start.
     const std::string regularPath, boldPath, italicPath, boldItalicPath, monoPath, symbolPath;
 #endif
 
-    auto loadStyle = [&](const std::string& path) -> MarkdownView::FontStyle
+    auto loadText = [&](const std::string& path)
     {
-        MarkdownView::FontStyle style;
-        style.body = LoadSystemFont(io, path, kBodySize, kTextGlyphRanges, symbolPath, kSymbolMergeRanges);
-        for (size_t i = 0; i < style.headings.size(); ++i)
-            style.headings[i] = LoadSystemFont(io, path, kHeadingSizes[i], kTextGlyphRanges, symbolPath, kSymbolMergeRanges);
-        return style;
+        return LoadSystemFont(io, path, kBodySize, kTextGlyphRanges, symbolPath, kSymbolMergeRanges);
     };
 
     MarkdownView::FontSet fontSet;
-    fontSet.regular = loadStyle(regularPath);
-    fontSet.bold = loadStyle(boldPath);
-    fontSet.italic = loadStyle(italicPath);
-    fontSet.boldItalic = loadStyle(boldItalicPath);
-    fontSet.mono = LoadSystemFont(io, monoPath, kMonoSize);
+    fontSet.regular = loadText(regularPath);
+    fontSet.bold = loadText(boldPath);
+    fontSet.italic = loadText(italicPath);
+    fontSet.boldItalic = loadText(boldItalicPath);
+    fontSet.mono = LoadSystemFont(io, monoPath, kBodySize);
 
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init(glsl_version);
 
-    MarkdownView view;
-    view.SetFonts(fontSet);
-    glfwSetWindowUserPointer(window, &view);
-    glfwSetDropCallback(window, DropCallback);
-    glfwSetWindowRefreshCallback(window, RefreshCallback);
-
-    if (argc > 1)
-        view.LoadFile(argv[1]);
-    else
-        view.LoadDefaultSample();
-
-    while (!glfwWindowShouldClose(window) && !view.WantsQuit())
+    // Scoped so the view frees its textures while the GL context and the ImGui backend are still alive.
     {
-        glfwPollEvents();
-        RenderFrame(window);
+        MarkdownView view;
+        view.SetFonts(fontSet);
+        glfwSetWindowUserPointer(window, &view);
+        glfwSetDropCallback(window, DropCallback);
+        glfwSetWindowRefreshCallback(window, RefreshCallback);
+
+        if (argc > 1)
+            view.LoadFile(argv[1]);
+        else
+            view.LoadDefaultSample();
+
+        while (!glfwWindowShouldClose(window) && !view.WantsQuit())
+        {
+            glfwPollEvents();
+            RenderFrame(window);
+        }
+        glfwSetWindowUserPointer(window, nullptr);
     }
 
     ImGui_ImplOpenGL3_Shutdown();

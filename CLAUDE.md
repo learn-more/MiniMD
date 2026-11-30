@@ -7,8 +7,8 @@ not the ~80-100 col habit that's otherwise common. When adding or editing a mult
 check the line width afterward (`awk '{ print length }' <file> | sort -rn | head`) and keep every
 line inside that range - not one giant unwrapped line, not narrow 80-90 col blocks either.
 
-This applies to files under `src/`, `tools/`, and the local patches in `vendor/imgui_md/` - not to
-untouched vendor/third-party code, which keeps whatever wrap width upstream used.
+This applies to files under `src/` and `tools/` - not to vendor/third-party code, which keeps
+whatever wrap width upstream used.
 
 ## Comment content
 
@@ -30,10 +30,10 @@ For C++ builds, use the known msbuild/premake5 path directly - do not search the
 build tools (`vswhere.exe` at the standard VS installer path resolves msbuild). Build with
 premake5 + msbuild and verify a clean build after changes.
 
-## Vendoring / imgui_md
+## Vendoring / imgui_rich_md
 
-Never modify the vendored `imgui_md` library directly. Apply changes via the `MarkdownView`
-derived-class override instead, to keep the vendor diff minimal.
+Renderer gaps go to upstream PRs on `pthom/imgui_rich_md` (via the `learn-more` fork), not
+workarounds in `MarkdownView`. `premake/imgui_rich_md.lua` mirrors its CMake source list by hand.
 
 ## Verification
 

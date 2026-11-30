@@ -18,13 +18,12 @@ project "MiniMD"
         ".",
         "../vendor/imgui",
         "../vendor/imgui/backends",
-        "../vendor/imgui_md",
-        "../vendor/md4c/src",
+        "../vendor/imgui_rich_md",
         "../vendor/glfw/include",
-        "../vendor/stb",
     }
 
-    links { "ImGui", "GLFW", "ImGuiMd" }
+    links { "RichMd", "ImGui", "GLFW" }
+    defines { "IMGUI_RICHMD_WITH_MERMAID" }
 
     filter "system:windows"
         systemversion "latest"

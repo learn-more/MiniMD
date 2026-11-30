@@ -1,6 +1,6 @@
 # CommonMark / GFM feature test
 
-A test document covering as much of CommonMark plus the GFM extensions imgui_md/MD4C enables (tables, strikethrough, underline, superscript, subscript, highlight) as practical, for eyeballing MiniMD's rendering. Not every feature listed will necessarily render correctly - that's the point of having it in one place. The "Extended syntax" section near the end also covers md4c flags MiniMD does *not* enable, so their literal (unrendered) fallback is visible too.
+A test document covering as much of CommonMark plus the GFM extensions imgui_rich_md/MD4C enables (tables, strikethrough, underline, superscript, subscript, highlight) as practical, for eyeballing MiniMD's rendering. Not every feature listed will necessarily render correctly - that's the point of having it in one place. The "Extended syntax" section near the end also covers md4c flags MiniMD does *not* enable, so their literal (unrendered) fallback is visible too.
 
 ## Headings
 
@@ -34,7 +34,7 @@ This should also start on a new line.
 
 *italic with asterisks*
 
-_italic with underscore - imgui_md's MD_FLAG_UNDERLINE makes this render as underline, not italic_
+_italic with underscore - MD_FLAG_UNDERLINE makes this render as underline, not italic_
 
 **bold with asterisks**
 
@@ -240,6 +240,22 @@ Hidden content, only laid out while expanded.
 Visible immediately.
 
 </details>
+
+### Mermaid diagrams
+
+```mermaid
+flowchart LR
+  A[Open file] --> B{Markdown?}
+  B -- yes --> C[Render]
+  B -- no --> D[Error]
+```
+
+```mermaid
+sequenceDiagram
+  User->>MiniMD: drop file
+  MiniMD->>imgui_rich_md: render
+  imgui_rich_md-->>User: document
+```
 
 ### Not enabled - expect literal, unrendered markup below
 

@@ -35,7 +35,7 @@ end
 group "Vendor"
     include "premake/imgui.lua"
     include "premake/glfw.lua"
-    include "premake/imgui_md.lua"
+    include "premake/imgui_rich_md.lua"
 group ""
 
 include "src"
